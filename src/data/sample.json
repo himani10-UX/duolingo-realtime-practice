@@ -49,7 +49,7 @@
     { "id": "c3", "kind": "cafe", "title": "Kazan Japanese Ramen", "category": "Ramen", "about": "Practise the names of dishes, then ask for one.", "skill": "Speak", "level": "Beginner", "place": "kazan", "phrases": "order", "visits": 31 },
     { "id": "c4", "kind": "cafe", "title": "Harima", "category": "Restaurant", "about": "Practise a full meal: greet, order and ask for the bill.", "skill": "Speak", "level": "Intermediate", "place": "harima", "phrases": "order", "visits": 14 },
 
-    { "id": "m1", "kind": "meetup", "title": "Beginner Japanese in the park", "category": "Meet-up", "about": "Introduce yourself and practise small talk. Mistakes welcome.", "skill": "Speak", "level": "Beginner", "place": "cubbon", "phrases": "meet", "weekday": 6, "week": 0, "time": "08:00", "going": 6 },
+    { "id": "m1", "kind": "meetup", "title": "Japanese chat for beginners", "category": "Meet-up", "about": "Introduce yourself and practise small talk. Mistakes welcome.", "skill": "Speak", "level": "Beginner", "place": "cubbon", "phrases": "meet", "weekday": 6, "week": 0, "time": "08:00", "going": 6 },
     { "id": "m2", "kind": "meetup", "title": "Walk and talk", "category": "Meet-up", "about": "A slow walk, naming what we see in Japanese.", "skill": "Speak", "level": "All levels", "place": "lalbagh", "phrases": "meet", "weekday": 0, "week": 1, "time": "07:30", "going": 4 },
     { "id": "m3", "kind": "meetup", "title": "Coffee and kanji", "category": "Meet-up", "about": "Bring five kanji you find hard. We learn them together.", "skill": "Read", "level": "Beginner", "place": "azuki", "phrases": "read", "weekday": 3, "week": 0, "time": "18:00", "going": 5 }
   ]

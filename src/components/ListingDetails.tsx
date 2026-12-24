@@ -1,5 +1,6 @@
 import type { Listing, Position } from '../types'
-import { distanceInKm, formatDate, formatDistance } from '../utils/format'
+import { distanceInKm, formatDate, learners } from '../utils/format'
+import { travelTime } from '../utils/route'
 import { Icon, kindIcon } from './Icon'
 
 type Props = {
@@ -10,10 +11,16 @@ type Props = {
   onMeetHere: () => void
   onCancel: () => void
   onArrive: () => void
+  onRoute: () => void
 }
 
-export function ListingDetails({ item, joined, me, onToggleJoin, onMeetHere, onCancel, onArrive }: Props) {
+export function ListingDetails({ item, joined, me, onToggleJoin, onMeetHere, onCancel, onArrive, onRoute }: Props) {
   const going = (item.going ?? 0) + (joined ? 1 : 0)
+  // Your own meet-ups already count you.
+  const others = (item.going ?? 0) - (item.mine ? 1 : 0)
+  const people = joined || item.mine
+    ? others ? `You and ${others} other ${others === 1 ? 'learner' : 'learners'} are going` : 'Only you so far'
+    : `${learners(going)} going`
   const distance = me ? distanceInKm(me, item.place.position) : 0
   return (
     <>
@@ -34,12 +41,12 @@ export function ListingDetails({ item, joined, me, onToggleJoin, onMeetHere, onC
         {item.date && <li><Icon name="Clock" /> {formatDate(item.date)}</li>}
         <li>
           <Icon name="Pin" />
-          <span>{item.place.name !== item.title && `${item.place.name}, `}{item.place.area}
-            {me && distance >= 0.05 && <small> · about {formatDistance(distance)} in a straight line</small>}
-          </span>
+          <span>{item.place.name !== item.title && `${item.place.name}, `}{item.place.area}</span>
         </li>
-        <li><Icon name="People" /> {item.kind === 'cafe' ? `${item.visits} Japanese learners visited` : `${going} going`}</li>
+        {me && distance >= 0.05 && <li><Icon name="Route" /> {travelTime(me, item.place.position)}</li>}
+        <li><Icon name="People" /> {item.kind === 'cafe' ? `${item.visits} Japanese learners visited` : people}</li>
       </ul>
+      {me && distance >= 0.05 && <button type="button" className="button way" onClick={onRoute}><Icon name="Route" size={20} /> See the full route</button>}
 
       <h2>What you can do</h2>
       <p>{item.about}</p>

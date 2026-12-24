@@ -9,7 +9,7 @@ export function Reward({ place, onDone }: { place: string; onDone: () => void })
       <Confetti />
       <Chest open colour="#ce82ff" />
       <h1>Quest complete!</h1>
-      <p>You used Japanese in real life at {place}.</p>
+      <p>You used Japanese in real time at {place}.</p>
       <p className="points">+{QUEST_POINTS} quest points</p>
       <button type="button" className="button primary" onClick={onDone} autoFocus>Continue</button>
     </div>

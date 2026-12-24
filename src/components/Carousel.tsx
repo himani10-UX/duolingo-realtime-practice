@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Listing, Position } from '../types'
-import { distanceInKm, formatDate, formatDistance } from '../utils/format'
+import { distanceInKm, formatDate, formatDistance, learners } from '../utils/format'
 import { Icon, kindIcon } from './Icon'
 
 const STEP = 282 // card width plus the gap between cards
@@ -40,13 +40,15 @@ export function Carousel({ items, activeId, me, isGoing, onActive, onOpen }: Pro
     <div className="carousel" ref={strip} onScroll={onScroll} role="group" aria-label="Places on the map">
       {items.map((item) => (
         <button key={item.id} type="button" className={`place-card ${item.kind} ${item.id === activeId ? 'active' : ''}`} onClick={() => onOpen(item.id)}>
-          <span className={`badge ${item.kind}`}><Icon name={kindIcon[item.kind]} size={26} /></span>
+          <span className="place-side">
+            <span className={`badge ${item.kind}`}><Icon name={kindIcon[item.kind]} size={26} />{isGoing(item) && <span className="pin-tick"><Icon name="Check" size={12} /></span>}</span>
+            {item.date && <span className={`tag ${isGoing(item) ? 'going' : ''}`}>{learners((item.going ?? 0) + (isGoing(item) && !item.mine ? 1 : 0))}<br />going</span>}
+          </span>
           <span className="place-text">
             <strong>{item.title}</strong>
             <span>{item.date ? formatDate(item.date) : `${item.visits} learners visited`}</span>
-            <span>{item.place.area}{me && ` · ${formatDistance(distanceInKm(me, item.place.position))}`}</span>
+            <span className="place-where"><span>{item.date ? item.place.name : item.place.area}</span>{me && ` · ${formatDistance(distanceInKm(me, item.place.position))}`}</span>
           </span>
-          {isGoing(item) && <span className="tag going">Going</span>}
         </button>
       ))}
     </div>

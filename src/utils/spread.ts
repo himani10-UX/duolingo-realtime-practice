@@ -22,3 +22,29 @@ export function spread(homes: Point[], gap: number): Point[] {
   }
   return now.map((point, i) => ({ x: point.x - homes[i].x, y: point.y - homes[i].y }))
 }
+
+type Box = Point & { width: number; height: number }
+
+// The same idea for things of different sizes: area bubbles next to single pins.
+export function spreadBoxes(homes: Box[]): Point[] {
+  const now = homes.map(({ x, y }) => ({ x, y }))
+  for (let round = 0; round < 60; round++) {
+    now.forEach((a, i) => {
+      for (let j = i + 1; j < now.length; j++) {
+        const b = now[j]
+        // Keep their real order, so a place in the south never ends up in the north.
+        const sideX = homes[j].x < homes[i].x ? -1 : 1
+        const sideY = homes[j].y < homes[i].y ? -1 : 1
+        const overX = (homes[i].width + homes[j].width) / 2 - (b.x - a.x) * sideX
+        const overY = (homes[i].height + homes[j].height) / 2 - (b.y - a.y) * sideY
+        if (overX <= 0 || overY <= 0) continue
+        // Move apart in the direction that needs the smaller step.
+        const axis = overX < overY ? 'x' : 'y'
+        const step = (Math.min(overX, overY) / 2) * (axis === 'x' ? sideX : sideY)
+        a[axis] -= step
+        b[axis] += step
+      }
+    })
+  }
+  return now.map((point, i) => ({ x: point.x - homes[i].x, y: point.y - homes[i].y }))
+}

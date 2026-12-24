@@ -35,11 +35,11 @@ export function QuestsScreen({ done, onOpenMap }: { done: boolean; onOpenMap: ()
         <div className="quest-points">Earn 40 Quest Points<Bar value={23 + (done ? QUEST_POINTS : 0)} goal={40} /></div>
       </header>
 
-      <div className="quest-heading"><h2>Real-life quest</h2><span className="time"><Icon name="Clock" size={18} /> {time}</span></div>
+      <div className="quest-heading"><h2>Real-time quest</h2><span className="time"><Icon name="Clock" size={18} /> {time}</span></div>
       <section className="real-quest">
         <div className="quest-row">
           <div>
-            <h3>{done ? 'You used Japanese in real life!' : 'Use Japanese in real life'}</h3>
+            <h3>{done ? 'You used Japanese in real time!' : 'Use Japanese in real time'}</h3>
             <p>Visit a café, event or meet-up near you.</p>
             <Bar value={done ? 1 : 0} goal={1} green />
           </div>

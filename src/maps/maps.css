@@ -1,0 +1,14 @@
+html body { display: block; overflow: auto; }
+html #root { display: block; width: 100%; }
+.maps-bar { position: sticky; z-index: 5; top: 0; display: flex; justify-content: center; padding: 4px 0 10px; background: #f0f0f0; }
+.maps { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; padding: 12px 24px 32px; }
+.maps article { width: 340px; }
+.maps h2 { margin: 14px 0 4px; font-size: 20px; font-weight: var(--strong); }
+.maps article > p { margin: 0 0 4px; color: var(--text-soft); }
+.maps article > p b { color: var(--text); font-weight: var(--strong); }
+.map-phone { position: relative; isolation: isolate; height: 640px; overflow: hidden; border: 2px solid var(--line); border-radius: 32px; background: #fff; }
+.phone-top { position: absolute; z-index: 2; top: 14px; left: 12px; right: 12px; display: grid; gap: 8px; pointer-events: none; }
+.phone-top .map-title { min-height: 46px; }
+.phone-chips { display: flex; gap: 6px; }
+.phone-cat { position: absolute; z-index: 2; right: 14px; bottom: 170px; pointer-events: none; }
+.map-phone .carousel { bottom: 34px; }

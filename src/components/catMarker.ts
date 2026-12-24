@@ -1,4 +1,4 @@
-// The "you are here" cat. An original drawing, made from simple flat shapes.
+// The guide cat. An original drawing, made from simple flat shapes.
 export const cat = `
 <svg viewBox="0 0 80 88" width="58" height="64" aria-hidden="true">
   <ellipse cx="40" cy="82" rx="20" ry="5" fill="#4b4b4b" opacity=".18"/>
@@ -23,7 +23,7 @@ export const cat = `
 
 const greetings = ['こんにちは！ Konnichiwa!', '行きましょう！ Let’s go!', 'がんばって！ You can do it!']
 
-export type PlaceInfo = { title: string; lines: string[]; onMore: () => void }
+export type PlaceInfo = { title?: string; lines: string[]; actions: { label: string; onTap: () => void }[] }
 
 export type CatGuide = {
   element: HTMLElement
@@ -42,7 +42,7 @@ export function createCat(): CatGuide {
   const element = document.createElement('div')
   element.className = 'cat'
   // The map moves the outer element, so the bounce goes on the inner one.
-  element.innerHTML = `<p class="cat-says" role="status" hidden></p><button type="button" class="cat-bounce" aria-label="You are here. Drag, or use the arrow keys, to move">${cat}</button>`
+  element.innerHTML = `<p class="cat-says" role="status" hidden></p><button type="button" class="cat-bounce" aria-label="Guide cat. Drag it onto a place, or use the arrow keys, to see what is there">${cat}</button>`
   const bubble = element.querySelector<HTMLElement>('.cat-says')!
   const pupils = element.querySelector<SVGGElement>('.cat-pupils')!
   const body = element.querySelector<HTMLElement>('.cat-bounce')!
@@ -71,15 +71,19 @@ export function createCat(): CatGuide {
   const tell = (info: PlaceInfo) => {
     place = info
     const make = (tag: string, text: string) => Object.assign(document.createElement(tag), { textContent: text })
-    const more = make('button', 'See more') as HTMLButtonElement
-    more.type = 'button'
-    more.addEventListener('click', (event) => {
-      event.stopPropagation()
-      info.onMore()
+    const buttons = info.actions.map(({ label, onTap }) => {
+      const button = make('button', label) as HTMLButtonElement
+      button.type = 'button'
+      button.addEventListener('click', (event) => {
+        event.stopPropagation()
+        onTap()
+      })
+      return button
     })
-    show(make('strong', info.title), ...info.lines.map((line) => make('span', line)), more)
+    show(...(info.title ? [make('strong', info.title)] : []), ...info.lines.map((line) => make('span', line)), ...buttons)
   }
   const say = (text: string) => {
+    place = null
     show(text)
     timer = window.setTimeout(() => { bubble.hidden = true }, 4500)
   }
