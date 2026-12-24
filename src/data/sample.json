@@ -1,0 +1,56 @@
+{
+  "places": {
+    "suchitra": { "name": "Suchitra Cinema and Cultural Academy", "area": "Banashankari", "position": [77.5697863, 12.9260031] },
+    "rangoli": { "name": "Rangoli Metro Art Center", "area": "MG Road", "position": [77.6039616, 12.9762533] },
+    "atta": { "name": "Atta Galatta", "area": "Indiranagar", "position": [77.6393699, 12.9800959] },
+    "ngma": { "name": "National Gallery of Modern Art", "area": "Vasanth Nagar", "position": [77.5881044, 12.9895186] },
+    "ranga": { "name": "Ranga Shankara", "area": "JP Nagar", "position": [77.58708, 12.9116079] },
+    "cubbon": { "name": "Cubbon Park", "area": "Central Bangalore", "position": [77.5921906, 12.9742535] },
+    "lalbagh": { "name": "Lalbagh Botanical Garden", "area": "Mavalli", "position": [77.5848, 12.9507] },
+    "azuki": { "name": "Japan Travel Cafe Azuki", "area": "Residency Road", "position": [77.6092578, 12.9721284] },
+    "hokkaido": { "name": "Hokkaido", "area": "Indiranagar", "position": [77.637045, 12.9723622] },
+    "kazan": { "name": "Kazan Japanese Ramen", "area": "Church Street", "position": [77.6020658, 12.9758297] },
+    "harima": { "name": "Harima", "area": "Residency Road", "position": [77.6001785, 12.9676211] }
+  },
+  "phrases": {
+    "order": [
+      { "text": "これをください", "sound": "Kore o kudasai", "meaning": "This one, please" },
+      { "text": "おすすめは何ですか", "sound": "Osusume wa nan desu ka", "meaning": "What do you recommend?" },
+      { "text": "お会計お願いします", "sound": "Okaikei onegaishimasu", "meaning": "The bill, please" }
+    ],
+    "meet": [
+      { "text": "はじめまして", "sound": "Hajimemashite", "meaning": "Nice to meet you" },
+      { "text": "日本語を勉強しています", "sound": "Nihongo o benkyō shite imasu", "meaning": "I’m studying Japanese" },
+      { "text": "ゆっくり話してください", "sound": "Yukkuri hanashite kudasai", "meaning": "Please speak slowly" }
+    ],
+    "show": [
+      { "text": "どうでしたか", "sound": "Dō deshita ka", "meaning": "How was it?" },
+      { "text": "とても面白かったです", "sound": "Totemo omoshirokatta desu", "meaning": "It was very interesting" },
+      { "text": "もう一度言ってください", "sound": "Mō ichido itte kudasai", "meaning": "Please say that again" }
+    ],
+    "read": [
+      { "text": "この漢字は何と読みますか", "sound": "Kono kanji wa nan to yomimasu ka", "meaning": "How do you read this kanji?" },
+      { "text": "何を読んでいますか", "sound": "Nani o yonde imasu ka", "meaning": "What are you reading?" },
+      { "text": "きれいですね", "sound": "Kirei desu ne", "meaning": "It’s beautiful, isn’t it?" }
+    ]
+  },
+  "listings": [
+    { "id": "e1", "kind": "event", "title": "Tokyo Story: film screening", "category": "Film", "about": "A classic family drama in Japanese, with English subtitles.", "skill": "Hear", "level": "All levels", "place": "suchitra", "phrases": "show", "weekday": 6, "week": 0, "time": "18:30", "going": 34 },
+    { "id": "e2", "kind": "event", "title": "First Strokes: calligraphy", "category": "Workshop", "about": "Write your name and five common kanji with brush and ink.", "skill": "Read", "level": "Beginner", "place": "rangoli", "phrases": "read", "weekday": 0, "week": 0, "time": "11:00", "going": 16 },
+    { "id": "e3", "kind": "event", "title": "Manga Book Club", "category": "Book club", "about": "Read one short chapter together, then talk about it.", "skill": "Read", "level": "Beginner", "place": "atta", "phrases": "read", "weekday": 6, "week": 1, "time": "17:00", "going": 12 },
+    { "id": "e4", "kind": "event", "title": "Japanese Prints: gallery walk", "category": "Exhibition", "about": "A guided walk, with key words given in Japanese.", "skill": "Hear", "level": "All levels", "place": "ngma", "phrases": "read", "weekday": 3, "week": 1, "time": "11:00", "going": 19 },
+    { "id": "e5", "kind": "event", "title": "An Evening of Rakugo", "category": "Play", "about": "One storyteller, many voices. Comic tales told in Japanese.", "skill": "Hear", "level": "Intermediate", "place": "ranga", "phrases": "show", "weekday": 5, "week": 1, "time": "19:30", "going": 48 },
+    { "id": "e6", "kind": "event", "title": "Koto and Shamisen Night", "category": "Music", "about": "Live folk songs, with the words to follow along.", "skill": "Hear", "level": "All levels", "place": "suchitra", "phrases": "show", "weekday": 0, "week": 2, "time": "18:00", "going": 41 },
+    { "id": "e7", "kind": "event", "title": "Matsuri Sunday", "category": "Festival", "about": "Food stalls and games. Try asking for things in Japanese.", "skill": "Speak", "level": "All levels", "place": "rangoli", "phrases": "order", "weekday": 0, "week": 2, "time": "16:00", "going": 87 },
+    { "id": "e8", "kind": "event", "title": "Studying in Japan: talk and Q&A", "category": "Talk", "about": "Students share what daily life and classes are like.", "skill": "Speak", "level": "All levels", "place": "atta", "phrases": "meet", "weekday": 4, "week": 2, "time": "18:00", "going": 26 },
+
+    { "id": "c1", "kind": "cafe", "title": "Japan Travel Cafe Azuki", "category": "Café", "about": "Try ordering your drink in Japanese.", "skill": "Speak", "level": "Beginner", "place": "azuki", "phrases": "order", "visits": 23 },
+    { "id": "c2", "kind": "cafe", "title": "Hokkaido", "category": "Café", "about": "Look for words you know on the menu and around the room.", "skill": "Read", "level": "Beginner", "place": "hokkaido", "phrases": "read", "visits": 18 },
+    { "id": "c3", "kind": "cafe", "title": "Kazan Japanese Ramen", "category": "Ramen", "about": "Practise the names of dishes, then ask for one.", "skill": "Speak", "level": "Beginner", "place": "kazan", "phrases": "order", "visits": 31 },
+    { "id": "c4", "kind": "cafe", "title": "Harima", "category": "Restaurant", "about": "Practise a full meal: greet, order and ask for the bill.", "skill": "Speak", "level": "Intermediate", "place": "harima", "phrases": "order", "visits": 14 },
+
+    { "id": "m1", "kind": "meetup", "title": "Beginner Japanese in the park", "category": "Meet-up", "about": "Introduce yourself and practise small talk. Mistakes welcome.", "skill": "Speak", "level": "Beginner", "place": "cubbon", "phrases": "meet", "weekday": 6, "week": 0, "time": "08:00", "going": 6 },
+    { "id": "m2", "kind": "meetup", "title": "Walk and talk", "category": "Meet-up", "about": "A slow walk, naming what we see in Japanese.", "skill": "Speak", "level": "All levels", "place": "lalbagh", "phrases": "meet", "weekday": 0, "week": 1, "time": "07:30", "going": 4 },
+    { "id": "m3", "kind": "meetup", "title": "Coffee and kanji", "category": "Meet-up", "about": "Bring five kanji you find hard. We learn them together.", "skill": "Read", "level": "Beginner", "place": "azuki", "phrases": "read", "weekday": 3, "week": 0, "time": "18:00", "going": 5 }
+  ]
+}
