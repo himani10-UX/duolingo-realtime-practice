@@ -28,5 +28,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      # While Settings > Pages > Source is "Deploy from a branch", GitHub also
+      # publishes the raw code. Waiting makes this built version go last.
+      # Remove this step once Source is set to "GitHub Actions".
+      - run: sleep 75
       - id: pages
         uses: actions/deploy-pages@v4
