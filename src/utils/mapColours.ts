@@ -7,9 +7,18 @@ const TRANSPORT = ['railway', 'bus', 'aerialway', 'ferry', 'entrance']
 export function styleMap(map: Map) {
   map.setProjection({ type: 'globe' })
 
-  // A bright globe that fades to a quiet city map, so our pins stand out.
-  map.setPaintProperty('background', 'background-color', ['interpolate', ['linear'], ['zoom'], 2, '#8ee000', 8, '#f7f7f7'])
-  map.setPaintProperty('water', 'fill-color', ['interpolate', ['linear'], ['zoom'], 2, '#84d8ff', 8, '#c8ecff'])
+  // A clean, bright globe that fades to a quiet city map, so our pins stand out.
+  const layers = map.getStyle().layers
+  for (const { id, minzoom = 0, maxzoom = 24 } of layers) {
+    if (id !== 'background' && id !== 'water') map.setLayerZoomRange(id, Math.max(minzoom, Math.min(3, maxzoom)), maxzoom)
+  }
+  map.setPaintProperty('background', 'background-color', ['interpolate', ['linear'], ['zoom'], 2, '#89e219', 8, '#f7f7f7'])
+  // The sea is drawn twice from far away. The top one sits slightly lower, which gives the land a thick edge.
+  map.setPaintProperty('water', 'fill-color', ['interpolate', ['linear'], ['zoom'], 2, '#61b800', 4, '#84d8ff', 8, '#c8ecff'])
+  map.addLayer({
+    id: 'sea', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', maxzoom: 5,
+    paint: { 'fill-color': '#84d8ff', 'fill-translate': [0, 5], 'fill-translate-anchor': 'viewport', 'fill-antialias': false },
+  }, layers[layers.findIndex(({ id }) => id === 'water') + 1]?.id)
   map.setPaintProperty('park', 'fill-color', '#c9f2a5')
   map.setPaintProperty('landcover_wood', 'fill-color', '#d7f5bd')
   map.setPaintProperty('landcover_wood', 'fill-opacity', ['interpolate', ['linear'], ['zoom'], 6, 0, 10, 0.6])

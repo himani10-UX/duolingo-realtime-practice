@@ -8,12 +8,13 @@ import { Reward } from '../components/Reward'
 import { Carousel } from '../components/Carousel'
 import { createCat, type CatGuide } from '../components/catMarker'
 import { CreateMeetup } from '../components/CreateMeetup'
+import { SkyBehind, SkyInFront } from '../components/GlobeSky'
 import { Icon, kindIcon } from '../components/Icon'
 import { ListingDetails } from '../components/ListingDetails'
 import { Sheet } from '../components/Sheet'
 import { BANGALORE, getListings } from '../data/api'
 import type { Kind, Listing, Place, Position } from '../types'
-import { distanceInKm } from '../utils/format'
+import { distanceInKm, formatDate } from '../utils/format'
 import { styleMap } from '../utils/mapColours'
 import { spread } from '../utils/spread'
 import { load, save } from '../utils/storage'
@@ -44,11 +45,18 @@ export function MapScreen({ onBack, onArrive }: { onBack: () => void; onArrive: 
   const pins = useRef(new Map<string, Pin>())
   const catPin = useRef<Marker | null>(null)
   const guide = useRef<CatGuide | null>(null)
+  const rearrange = useRef(() => {})
   // Goes up with every new trip, so an older, slower one can't take over.
   const trip = useRef(0)
+  // True when the mascot was moved by hand, so the map stays where it is.
+  const movedByHand = useRef(false)
+  // The place the mascot is standing on, if it was dropped on a pin.
+  const visiting = useRef<string | null>(null)
+  const justDropped = useRef(false)
 
   const [stage, setStage] = useState<Stage>('finding')
   const [slow, setSlow] = useState(false)
+  const [hasLeft, setHasLeft] = useState(false)
   const [activeId, setActiveId] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const [me, setMe] = useState<Position | null>(null)
@@ -74,9 +82,18 @@ export function MapScreen({ onBack, onArrive }: { onBack: () => void; onArrive: 
       .sort((a, b) => distanceInKm(from, a.place.position) - distanceInKm(from, b.place.position))
   }, [everything, kind, thisWeek, me])
 
+  // The mascot stays on the map for a long time, so it reads the newest lists from here.
+  const latest = useRef(visible)
+  const joinedNow = useRef(joined)
+  useEffect(() => {
+    latest.current = visible
+    joinedNow.current = joined
+  }, [visible, joined])
+
   const selected = panel?.type === 'details' ? everything.find((item) => item.id === panel.id) : undefined
   const selectedId = selected?.id
   const landed = stage === 'nearby'
+  const onGlobe = !hasLeft && (stage === 'finding' || stage === 'blocked')
 
   // Make the map once.
   useEffect(() => {
@@ -86,12 +103,27 @@ export function MapScreen({ onBack, onArrive }: { onBack: () => void; onArrive: 
       container: element,
       style: 'https://tiles.openfreemap.org/styles/positron',
       center: [78, 15],
-      zoom: 0.9,
+      zoom: 0.75,
       attributionControl: { compact: true },
     })
     mapRef.current = map
     // Keep the globe clear of the card below.
     map.setPadding({ top: 40, bottom: 210, left: 0, right: 0 })
+
+    // Tell the sky how big the globe looks, so the glow and the cat's path fit around it.
+    const fitSky = () => {
+      const distance = element.clientHeight * 1.5 // how far away the map's camera is
+      const radius = (512 * 2 ** map.getZoom()) / (2 * Math.PI * Math.cos((map.getCenter().lat * Math.PI) / 180))
+      const size = (2 * distance * radius) / Math.sqrt((distance + radius) ** 2 - radius ** 2)
+      const { top = 0, bottom = 0 } = map.getPadding()
+      const frame = element.parentElement!
+      frame.style.setProperty('--globe', `${size}px`)
+      frame.style.setProperty('--globe-y', `${(element.clientHeight + top - bottom) / 2}px`)
+    }
+    const fitSkyWhileFar = () => { if (map.getZoom() < 4) fitSky() }
+    fitSky()
+    map.on('move', fitSkyWhileFar)
+    map.on('resize', fitSkyWhileFar)
 
     let loaded = false
     map.on('style.load', () => {
@@ -168,16 +200,24 @@ export function MapScreen({ onBack, onArrive }: { onBack: () => void; onArrive: 
       store.set(item.id, { marker, root, button })
     })
 
+    // Always the same order, so moving the mascot never moves a pin.
+    const steady = [...visible].sort((a, b) => a.id.localeCompare(b.id))
     const arrange = () => {
-      const catSpot = me && map.project(me)
-      const moves = spread(visible.map((item) => map.project(item.place.position)), catSpot ? [{ x: catSpot.x, y: catSpot.y - 28 }] : [], 45)
-      visible.forEach((item, i) => {
+      const moves = spread(steady.map((item) => map.project(item.place.position)), 45)
+      steady.forEach((item, i) => {
         const pin = store.get(item.id)
         if (!pin) return
         const { x, y } = moves[i]
         pin.button.style.transform = `translate(${x}px, ${y}px)`
+        // The mascot stands on top of the pin and stays with it at every zoom.
+        if (visiting.current === item.id) catPin.current?.setOffset([x, y - 20])
       })
+      if (visiting.current && !store.has(visiting.current)) {
+        visiting.current = null
+        catPin.current?.setOffset([0, 0])
+      }
     }
+    rearrange.current = arrange
     arrange()
     map.on('zoom', arrange)
     map.on('moveend', arrange)
@@ -185,12 +225,16 @@ export function MapScreen({ onBack, onArrive }: { onBack: () => void; onArrive: 
       map.off('zoom', arrange)
       map.off('moveend', arrange)
     }
-  }, [visible, landed, me])
+  }, [visible, landed])
 
   // Show everything that matches the filters.
   useEffect(() => {
     const map = mapRef.current
     if (!map || !landed || !visible.length) return
+    if (movedByHand.current) {
+      movedByHand.current = false
+      return
+    }
     const bounds = new LngLatBounds()
     visible.forEach((item) => bounds.extend(item.place.position))
     if (me && distanceInKm(me, BANGALORE) < 15) bounds.extend(me)
@@ -212,10 +256,13 @@ export function MapScreen({ onBack, onArrive }: { onBack: () => void; onArrive: 
     const focusId = selectedId ?? activeId
     for (const [id, pin] of pins.current) pin.marker.getElement().classList.toggle('selected', id === focusId)
     const item = everything.find((entry) => entry.id === focusId)
-    if (!item) return
+    // Dropping the mascot on a pin shows its information without moving the map.
+    const dropped = justDropped.current
+    justDropped.current = false
+    if (!item || dropped) return
     const padding = selectedId ? { top: 70, bottom: map.getContainer().clientHeight * 0.66, left: 0, right: 0 } : BROWSE
     map.easeTo({ center: item.place.position, zoom: Math.max(map.getZoom(), 15.5), padding, duration: 700 })
-    if (me) {
+    if (me && visiting.current !== item.id) {
       const [from, to] = [map.project(me), map.project(item.place.position)]
       guide.current?.look(to.x - from.x, to.y - from.y)
       guide.current?.say(`${distanceInKm(me, item.place.position).toFixed(1)} km that way!`)
@@ -229,16 +276,99 @@ export function MapScreen({ onBack, onArrive }: { onBack: () => void; onArrive: 
     stopSpin.current()
     map.stop()
     setStage('flying')
+    setHasLeft(true)
     map.once('moveend', () => {
       if (thisTrip === trip.current) onLand(map)
     })
     map.flyTo({ center: position, zoom, duration: 4000, padding: BROWSE })
   }
 
-  const showBangalore = () => flyTo(BANGALORE, 12, () => setStage('nearby'))
+  // Put the mascot on the map. Moving it measures every distance from its new spot.
+  function placeCat(map: MapLibre, position: Position) {
+    catPin.current?.remove()
+    visiting.current = null
+    const cat = createCat()
+    const marker = new Marker({ element: cat.element, anchor: 'bottom', draggable: true }).setLngLat(position).addTo(map)
+    // The closest pin that the mascot is touching, with its feet or its body.
+    const pinUnder = (except?: string | null) => {
+      const frame = map.getContainer().getBoundingClientRect()
+      const feet = map.project(marker.getLngLat())
+      let best: { id: string; distance: number } | null = null
+      for (const [id, { button }] of pins.current) {
+        if (id === except) continue
+        const box = button.getBoundingClientRect()
+        const [x, y] = [box.left + box.width / 2 - frame.left, box.top + box.height / 2 - frame.top]
+        const distance = Math.min(Math.hypot(x - feet.x, y - feet.y), Math.hypot(x - feet.x, y - feet.y + 32))
+        if (distance < 30 && (!best || distance < best.distance)) best = { id, distance }
+      }
+      return best?.id ?? null
+    }
+    const highlight = (id: string | null) => {
+      for (const [key, pin] of pins.current) pin.marker.getElement().classList.toggle('selected', key === id)
+    }
+    const leave = () => {
+      visiting.current = null
+      marker.setOffset([0, 0])
+    }
+    const drop = (except?: string | null) => {
+      const id = pinUnder(except)
+      const item = latest.current.find((entry) => entry.id === id)
+      movedByHand.current = true
+      cat.look(0, 0)
+      if (!item) {
+        const { lng, lat } = marker.getLngLat()
+        highlight(null)
+        setActiveId(null)
+        setMe([lng, lat])
+        cat.say('Now showing what’s near me here!')
+        return
+      }
+      visiting.current = item.id
+      justDropped.current = true
+      marker.setLngLat(item.place.position)
+      rearrange.current()
+      highlight(item.id)
+      setActiveId(item.id)
+      setMe([...item.place.position])
+      const { one } = FILTERS.find((filter) => filter.kind === item.kind)!
+      const going = (item.going ?? 0) + (joinedNow.current.includes(item.id) ? 1 : 0)
+      cat.tell({
+        title: item.title,
+        lines: [
+          item.date ? formatDate(item.date) : `${one[0].toUpperCase()}${one.slice(1)} in ${item.place.area}`,
+          item.date ? `${going} going` : `${item.visits} learners visited`,
+        ],
+        onMore: () => setPanel({ type: 'details', id: item.id }),
+      })
+      // Slide the map down if the speech bubble would cover the filters.
+      const filters = map.getContainer().parentElement?.querySelector('.filters')?.getBoundingClientRect()
+      const bubbleHeight = cat.element.querySelector<HTMLElement>('.cat-says')!.offsetHeight + 8
+      const hidden = (filters?.bottom ?? 0) + 10 - (cat.element.getBoundingClientRect().top - bubbleHeight)
+      if (hidden > 0) map.panBy([0, -hidden], { duration: 400 })
+    }
+    marker.on('dragstart', () => { leave(); cat.lift() })
+    marker.on('drag', () => highlight(pinUnder()))
+    marker.on('dragend', () => { cat.drop(); drop() })
+    cat.onNudge((x, y) => {
+      const from = visiting.current
+      const spot = map.project(marker.getLngLat())
+      leave()
+      marker.setLngLat(map.unproject([spot.x + x, spot.y + y]))
+      drop(from)
+    })
+    guide.current = cat
+    catPin.current = marker
+  }
 
-  // On a second try, a browser that still won't share a location opens the Bangalore map
-  // (without the cat, because we don't know where they are), so nobody gets stuck.
+  const showBangalore = () =>
+    flyTo(BANGALORE, 12, (map) => {
+      placeCat(map, BANGALORE)
+      setMe(BANGALORE)
+      setStage('nearby')
+    })
+
+  // On a second try, a browser that still won't share a location opens the middle
+  // of Bangalore, and the mascot can be moved to the right spot. Nobody gets stuck.
   function findMe(secondTry = false) {
     setPanel(null)
     setActiveId(null)
@@ -259,9 +389,9 @@ export function MapScreen({ onBack, onArrive }: { onBack: () => void; onArrive: 
         const isNearby = distanceInKm(here, BANGALORE) < 40
         catPin.current?.remove()
         guide.current = null
+        movedByHand.current = false
         flyTo(here, 13, (map) => {
-          guide.current = createCat()
-          catPin.current = new Marker({ element: guide.current.element, anchor: 'bottom' }).setLngLat(here).addTo(map)
+          placeCat(map, here)
           setMe(isNearby ? here : null)
           setStage(isNearby ? 'nearby' : 'faraway')
         })
@@ -288,7 +418,7 @@ export function MapScreen({ onBack, onArrive }: { onBack: () => void; onArrive: 
 
   function create(item: Listing) {
     setMine([...mine, item])
-    setKind(null)
+    setKind('meetup')
     setThisWeek(false)
     setActiveId(item.id)
     setPanel({ type: 'details', id: item.id })
@@ -313,7 +443,9 @@ export function MapScreen({ onBack, onArrive }: { onBack: () => void; onArrive: 
 
   return (
     <>
+      <SkyBehind away={!onGlobe} />
       <div ref={container} className="map" />
+      <SkyInFront away={!onGlobe} />
 
       <div className="map-top">
         <button type="button" className="round-button" aria-label="Back to quests" onClick={onBack}><Icon name="Close" size={20} /></button>
@@ -343,7 +475,11 @@ export function MapScreen({ onBack, onArrive }: { onBack: () => void; onArrive: 
       <div className="map-bottom">
         {landed && (
           <div className="map-tools">
-            <button type="button" className="button" onClick={() => setPanel({ type: 'create' })}><Icon name="Plus" size={16} /> Create meet-up</button>
+            {kind === 'meetup' && (
+              <button type="button" className="create" onClick={() => setPanel({ type: 'create' })}>
+                <span>Create a meet-up</span><i><Icon name="Plus" size={22} /></i>
+              </button>
+            )}
             <button type="button" className="round-button gps" aria-label="Go to my location" onClick={() => findMe()}>
               <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
                 <path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
@@ -365,7 +501,7 @@ export function MapScreen({ onBack, onArrive }: { onBack: () => void; onArrive: 
       </div>
 
       {landed && !panel && (
-        <Carousel key={`${kind}-${thisWeek}`} items={visible} activeId={activeId} me={me} isGoing={isGoing}
+        <Carousel key={`${kind}-${thisWeek}-${me}`} items={visible} activeId={activeId} me={me} isGoing={isGoing}
           onActive={setActiveId} onOpen={(id) => { setActiveId(id); setPanel({ type: 'details', id }) }} />
       )}
 

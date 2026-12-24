@@ -14,3 +14,5 @@ export function formatDate(iso: string) {
   const time = date.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
   return `${day}, ${time}`
 }
+
+export const formatDistance = (km: number) => (km < 0.05 ? 'Right here' : `${km.toFixed(1)} km`)

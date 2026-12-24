@@ -1,5 +1,5 @@
 import type { Listing, Position } from '../types'
-import { distanceInKm, formatDate } from '../utils/format'
+import { distanceInKm, formatDate, formatDistance } from '../utils/format'
 import { Icon, kindIcon } from './Icon'
 
 type Props = {
@@ -14,6 +14,7 @@ type Props = {
 
 export function ListingDetails({ item, joined, me, onToggleJoin, onMeetHere, onCancel, onArrive }: Props) {
   const going = (item.going ?? 0) + (joined ? 1 : 0)
+  const distance = me ? distanceInKm(me, item.place.position) : 0
   return (
     <>
       <header className="details-head">
@@ -34,7 +35,7 @@ export function ListingDetails({ item, joined, me, onToggleJoin, onMeetHere, onC
         <li>
           <Icon name="Pin" />
           <span>{item.place.name !== item.title && `${item.place.name}, `}{item.place.area}
-            {me && <small> · about {distanceInKm(me, item.place.position).toFixed(1)} km in a straight line</small>}
+            {me && distance >= 0.05 && <small> · about {formatDistance(distance)} in a straight line</small>}
           </span>
         </li>
         <li><Icon name="People" /> {item.kind === 'cafe' ? `${item.visits} Japanese learners visited` : `${going} going`}</li>

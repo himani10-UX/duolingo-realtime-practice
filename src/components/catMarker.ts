@@ -23,23 +23,64 @@ export const cat = `
 
 const greetings = ['こんにちは！ Konnichiwa!', '行きましょう！ Let’s go!', 'がんばって！ You can do it!']
 
-export type CatGuide = { element: HTMLElement; say: (text: string) => void; look: (x: number, y: number) => void }
+export type PlaceInfo = { title: string; lines: string[]; onMore: () => void }
+
+export type CatGuide = {
+  element: HTMLElement
+  say: (text: string) => void
+  // Keeps a place's information open until the mascot is moved.
+  tell: (place: PlaceInfo) => void
+  look: (x: number, y: number) => void
+  lift: () => void
+  drop: () => void
+  onNudge: (move: (x: number, y: number) => void) => void
+}
+
+const ARROWS: Record<string, [number, number]> = { ArrowUp: [0, -24], ArrowDown: [0, 24], ArrowLeft: [-24, 0], ArrowRight: [24, 0] }
 
 export function createCat(): CatGuide {
   const element = document.createElement('div')
   element.className = 'cat'
   // The map moves the outer element, so the bounce goes on the inner one.
-  element.innerHTML = `<p class="cat-says" role="status" hidden></p><button type="button" class="cat-bounce" aria-label="You are here. Say hello to the cat">${cat}</button>`
+  element.innerHTML = `<p class="cat-says" role="status" hidden></p><button type="button" class="cat-bounce" aria-label="You are here. Drag, or use the arrow keys, to move">${cat}</button>`
   const bubble = element.querySelector<HTMLElement>('.cat-says')!
   const pupils = element.querySelector<SVGGElement>('.cat-pupils')!
-  const body = element.querySelector('button')!
+  const body = element.querySelector<HTMLElement>('.cat-bounce')!
   let timer = 0
   let next = 0
 
-  const say = (text: string) => {
+  // Slide the speech bubble sideways when the mascot is near the edge of the screen.
+  const keepInside = () => {
+    const screen = element.closest('.map')?.getBoundingClientRect()
+    if (bubble.hidden || !screen) return
+    const middle = element.getBoundingClientRect().left + element.offsetWidth / 2
+    const room = bubble.offsetWidth / 2 + 10
+    const shift = Math.max(screen.left + room - middle, Math.min(0, screen.right - room - middle))
+    const most = bubble.offsetWidth / 2 - 20
+    bubble.style.setProperty('--shift', `${Math.max(-most, Math.min(most, shift))}px`)
+    requestAnimationFrame(keepInside)
+  }
+  const show = (...content: (Node | string)[]) => {
     clearTimeout(timer)
-    bubble.textContent = text
+    bubble.replaceChildren(...content)
+    if (!bubble.hidden) return
     bubble.hidden = false
+    requestAnimationFrame(keepInside)
+  }
+  let place: PlaceInfo | null = null
+  const tell = (info: PlaceInfo) => {
+    place = info
+    const make = (tag: string, text: string) => Object.assign(document.createElement(tag), { textContent: text })
+    const more = make('button', 'See more') as HTMLButtonElement
+    more.type = 'button'
+    more.addEventListener('click', (event) => {
+      event.stopPropagation()
+      info.onMore()
+    })
+    show(make('strong', info.title), ...info.lines.map((line) => make('span', line)), more)
+  }
+  const say = (text: string) => {
+    show(text)
     timer = window.setTimeout(() => { bubble.hidden = true }, 4500)
   }
   // Point the eyes towards a place on the map. (0, 0) looks straight ahead.
@@ -47,12 +88,37 @@ export function createCat(): CatGuide {
     const length = Math.hypot(x, y) || 1
     pupils.style.transform = `translate(${(x / length) * 3.5}px, ${(y / length) * 3.5}px)`
   }
+  // Held up in the air while it is being moved, then it lands with a bounce.
+  let justMoved = false
+  const lift = () => {
+    justMoved = true
+    place = null
+    clearTimeout(timer)
+    bubble.hidden = true
+    body.classList.remove('hop', 'dropped')
+    body.classList.add('held')
+  }
+  const drop = () => {
+    body.classList.remove('held')
+    body.classList.add('dropped')
+    setTimeout(() => { justMoved = false })
+  }
+  const onNudge = (move: (x: number, y: number) => void) =>
+    body.addEventListener('keydown', (event) => {
+      const step = ARROWS[event.key]
+      if (!step) return
+      event.preventDefault()
+      event.stopPropagation()
+      move(...step)
+    })
   body.addEventListener('click', (event) => {
     event.stopPropagation()
+    if (justMoved) return
     body.classList.remove('hop')
     void body.offsetWidth // restarts the hop
     body.classList.add('hop')
-    say(greetings[next++ % greetings.length])
+    if (place) tell(place)
+    else say(greetings[next++ % greetings.length])
   })
-  return { element, say, look }
+  return { element, say, tell, look, lift, drop, onNudge }
 }

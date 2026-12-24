@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Listing, Position } from '../types'
-import { distanceInKm, formatDate } from '../utils/format'
+import { distanceInKm, formatDate, formatDistance } from '../utils/format'
 import { Icon, kindIcon } from './Icon'
 
 const STEP = 282 // card width plus the gap between cards
@@ -44,7 +44,7 @@ export function Carousel({ items, activeId, me, isGoing, onActive, onOpen }: Pro
           <span className="place-text">
             <strong>{item.title}</strong>
             <span>{item.date ? formatDate(item.date) : `${item.visits} learners visited`}</span>
-            <span>{item.place.area}{me && ` · ${distanceInKm(me, item.place.position).toFixed(1)} km`}</span>
+            <span>{item.place.area}{me && ` · ${formatDistance(distanceInKm(me, item.place.position))}`}</span>
           </span>
           {isGoing(item) && <span className="tag going">Going</span>}
         </button>
